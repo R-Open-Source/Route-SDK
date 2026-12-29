@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright 2026 AyasukaRan. See ROUTE-EXCEPTION for the Route linking permission.
+
+[package]
+name = "route-sdk"
+version = "1.0.0-pre.1"
+edition = "2024"
+rust-version = "1.91"
+license = "AGPL-3.0-only"
+repository = "https://github.com/R-Open-Source/Route-SDK"
+description = "Rust bindings for the Route v1 static C ABI"
+links = "route_native_v1"
+publish = false
+
+[lib]
+name = "route"
+
+[dependencies]
+async-trait = "0.1"
+base64 = "0.22"
+bytes = "1"
+rustls-pki-types = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+zeroize = "1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "net"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "crypto"] }
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+
+[build-dependencies]
+flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3.6", default-features = false, features = ["rustls"] }
