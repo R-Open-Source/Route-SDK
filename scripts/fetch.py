@@ -11,12 +11,14 @@ import json
 import os
 import subprocess
 import tempfile
+import time
 import urllib.request
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0-pre.1"
+VERSION = "1.0.0-pre.2"
 BASE = "https://github.com/R-Open-Source/Route-SDK/releases/download"
 
 
@@ -75,6 +77,52 @@ def verified(stream, size, digest, limit):
     return data
 
 
+def download(filename, size):
+    opener = urllib.request.build_opener(SecureRedirect())
+    direct = f"{BASE}/v{VERSION}/{filename}"
+    api = "https://api.github.com/repos/R-Open-Source/Route-SDK/releases"
+    for attempt in range(3):
+        try:
+            url = direct
+            if attempt == 1:
+                with opener.open(f"{api}/tags/v{VERSION}", timeout=15) as response:
+                    release = json.loads(response.read((1 << 20) + 1))
+                asset_id = next(
+                    item["id"]
+                    for item in release["assets"]
+                    if item["name"] == filename and item["size"] == size
+                )
+                if type(asset_id) is not int or asset_id <= 0:
+                    raise ValueError("expected a GitHub asset id")
+                url = f"{api}/assets/{asset_id}"
+            request = urllib.request.Request(
+                url,
+                headers={
+                    "Accept": "application/octet-stream",
+                    "Accept-Encoding": "identity",
+                },
+            )
+            with opener.open(request, timeout=30) as response:
+                body = response.read(size + 1)
+            if len(body) != size:
+                raise OSError("unexpected download size")
+            return io.BytesIO(body)
+        except (
+            OSError,
+            HTTPException,
+            StopIteration,
+            ValueError,
+            KeyError,
+            TypeError,
+        ) as err:
+            if attempt == 2:
+                raise OSError(
+                    f"unable to download {direct}. Try --offline-dir"
+                ) from err
+            time.sleep(1 << attempt)
+    raise AssertionError("unreachable")
+
+
 def install(args):
     targets = verified_index()
     if args.target not in targets:
@@ -84,8 +132,9 @@ def install(args):
     if args.offline_dir is not None:
         source = (args.offline_dir / filename).open("rb")
     else:
-        opener = urllib.request.build_opener(SecureRedirect())
-        source = opener.open(f"{BASE}/v{VERSION}/{filename}", timeout=90)
+        if not 0 < entry["gzip_size"] <= 48 << 20:
+            raise ValueError("unexpected asset size")
+        source = download(filename, entry["gzip_size"])
     with source:
         compressed = verified(
             source, entry["gzip_size"], entry["gzip_sha256"], 48 << 20

@@ -1,6 +1,6 @@
 # Route SDK
 
-**v1.0.0-pre.1 · 预发布**　[下载静态库](https://github.com/R-Open-Source/Route-SDK/releases/tag/v1.0.0-pre.1) · [C 头文件](include/route.h) · [ABI 说明](docs/abi.md) · [接入 Reign](https://github.com/R-Open-Source/Reign)
+**v1.0.0-pre.2 · 预发布**　[下载静态库](https://github.com/R-Open-Source/Route-SDK/releases/tag/v1.0.0-pre.2) · [C 头文件](include/route.h) · [ABI 说明](docs/abi.md) · [接入 Reign](https://github.com/R-Open-Source/Reign)
 
 Route 为客户端与自托管服务提供加密连接，支持单次调用、流式传输、双向通信和身份续期。本仓库提供 C 接口、异步 Rust 绑定、测试、示例和已签名的运行库清单。协议实现保留在私有仓库，使用 SDK 无需该仓库的访问权限。
 
@@ -10,7 +10,7 @@ Route SDK exposes a versioned C ABI and asynchronous Rust bindings for a prebuil
 
 ```toml
 [dependencies]
-route = { package = "route-sdk", git = "https://github.com/R-Open-Source/Route-SDK.git", tag = "v1.0.0-pre.1" }
+route = { package = "route-sdk", git = "https://github.com/R-Open-Source/Route-SDK.git", tag = "v1.0.0-pre.2" }
 ```
 
 在应用中提交 `Cargo.lock`，随后运行 `cargo build --locked`。首次构建会按 Cargo 的 `TARGET` 自动取得一个静态库。无需安装独立运行服务，也不要求应用使用与静态库相同的 Rust 编译器。Rust 绑定使用 2024 edition，构建机需要 C 工具链。
@@ -70,6 +70,8 @@ cargo test --locked
 | `--offline-dir <目录>` | 供 `scripts/fetch.py` 从本地加载原始压缩包，校验与在线模式相同 |
 
 如需批量核验本次预发布的全部静态库，请将所有原始压缩包放在同一目录，运行 `python3 -B tests/artifacts.py /path/to/assets`。该测试也会检查缺包、截断、错误签名以及篡改后的文件。
+
+构建工具先使用 GitHub 预发布直链。连接失败或下载中断时会尝试 GitHub 官方 API，再重试直链。两条路径都使用固定的签名清单，完整文件的哈希不匹配时立即停止。
 
 HTTPS 仅用于获取公开构建依赖。应用连接服务端使用 Route/1，支持 QUIC 和 TCP + TLS 1.3。业务身份、证书分发及端到端内容保护由应用按场景配置。
 

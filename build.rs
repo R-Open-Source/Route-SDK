@@ -102,29 +102,88 @@ fn store(path: &Path, data: &[u8]) -> Result<()> {
     }
     action
 }
-fn download(name: &str, entry: &Binary) -> Result<Vec<u8>> {
-    let client: ureq::Agent = ureq::Agent::config_builder()
+const API: &str = "https://api.github.com/repos/R-Open-Source/Route-SDK/releases";
+
+fn request(agent: &ureq::Agent, url: &str, accept: &str, max: u64) -> Result<Vec<u8>> {
+    let mut response = agent
+        .get(url)
+        .header("Accept", accept)
+        .header("Accept-Encoding", "identity")
+        .call()
+        .map_err(|e| match e {
+            ureq::Error::StatusCode(n) => format!("HTTP {n}"),
+            ureq::Error::Timeout(t) => format!("timeout during {t}"),
+            _ => "HTTPS request failed".into(),
+        })?;
+    if response.status() != 200 {
+        return Err("expected an HTTP 200 response".into());
+    }
+    let mut bytes = Vec::new();
+    response
+        .body_mut()
+        .as_reader()
+        .take(max + 1)
+        .read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > max {
+        return Err("oversized download".into());
+    }
+    Ok(bytes)
+}
+
+fn asset_request(name: &str, direct: &str, size: u64, attempt: usize) -> Result<Vec<u8>> {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
         .https_only(true)
         .max_redirects(5)
         .user_agent("route-sdk-build")
+        .timeout_resolve(Some(Duration::from_secs(10)))
         .timeout_connect(Some(Duration::from_secs(12)))
-        .timeout_global(Some(Duration::from_secs(100)))
+        .timeout_per_read(Some(Duration::from_secs(30)))
+        .timeout_per_write(Some(Duration::from_secs(15)))
+        .timeout_global(Some(Duration::from_secs(if attempt == 0 {
+            60
+        } else {
+            900
+        })))
         .build()
         .into();
+    let url = if attempt == 1 {
+        // A public GitHub API request takes a different path from github.com.
+        // Only use the numeric asset ID. Never fetch an arbitrary URL from JSON.
+        let data = request(
+            &agent,
+            &format!("{API}/tags/v{VERSION}"),
+            "application/vnd.github+json",
+            1024 * 1024,
+        )?;
+        let release: serde_json::Value = serde_json::from_slice(&data)?;
+        let id = release["assets"]
+            .as_array()
+            .and_then(|list| list.iter().find(|a| a["name"] == name && a["size"] == size))
+            .and_then(|asset| asset["id"].as_u64())
+            .ok_or("GitHub release asset not found")?;
+        format!("{API}/assets/{id}")
+    } else {
+        direct.to_owned()
+    };
+    let bytes = request(&agent, &url, "application/octet-stream", size)?;
+    if bytes.len() as u64 != size {
+        return Err("incomplete download".into());
+    }
+    Ok(bytes)
+}
+
+fn download(name: &str, entry: &Binary) -> Result<Vec<u8>> {
     let url = format!("{CDN}/v{VERSION}/{name}");
     eprintln!("Fetching {url}");
     for attempt in 0..3 {
-        if let Ok(mut response) = client
-            .get(&url)
-            .header("Accept-Encoding", "identity")
-            .call()
-            && response.status() == 200
-        {
-            return read(
-                response.body_mut().as_reader(),
-                entry.gzip_size,
-                &entry.gzip_sha256,
-            );
+        match asset_request(name, &url, entry.gzip_size, attempt) {
+            Ok(bytes) => {
+                if sha256(&bytes) != entry.gzip_sha256 {
+                    return Err("Route SDK SHA-256 mismatch".into());
+                }
+                return Ok(bytes);
+            }
+            Err(e) => eprintln!("Route SDK download attempt {} failed: {e}", attempt + 1),
         }
         if attempt < 2 {
             std::thread::sleep(Duration::from_secs(1 << attempt));
@@ -132,6 +191,7 @@ fn download(name: &str, entry: &Binary) -> Result<Vec<u8>> {
     }
     Err(format!("download failed for {url}. For offline builds set ROUTE_SDK_DIR to the directory containing {name}").into())
 }
+
 fn obtain(name: &str, entry: &Binary, out: &Path) -> Result<Vec<u8>> {
     if let Some(local) = env::var_os("ROUTE_SDK_DIR") {
         let path = PathBuf::from(local).join(name);
