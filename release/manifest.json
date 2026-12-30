@@ -2,77 +2,77 @@
   "abi": 65536,
   "targets": {
     "aarch64-apple-darwin": {
-      "gzip_sha256": "83419537f24c85230db697fb149a4b81d8fb78271429f74d62b87afd78f4002f",
-      "gzip_size": 2748920,
-      "sha256": "d04f95bef98731986f73fcd2809302119799f0b79ffb1afbe517a3b16517f0f5",
-      "size": 6724824
+      "gzip_sha256": "1036598be5a656ac769ced27c280372d74e8771dab312eb503d74e58adcf126f",
+      "gzip_size": 2809926,
+      "sha256": "02751a19edecfe880b8c8070b84aa7be50c7a5886beefd09382a3e8a5aa40c3a",
+      "size": 6881128
     },
     "aarch64-apple-ios": {
-      "gzip_sha256": "ee97bdfdfd508a48a9d0f2c488ff2d69ff7e40e1c2e1096765f8c8a35b9dbf62",
-      "gzip_size": 2871558,
-      "sha256": "7b826e1216ed80ac0e2ed2408ac36989128e49a457893e1711fcd6384830ec12",
-      "size": 7104800
+      "gzip_sha256": "f2e77c6e9228e32c757a30e433667b240094de73fa058d4fec617fee8e3a45a9",
+      "gzip_size": 2938798,
+      "sha256": "da8bb1c79966d311f2d57c4331b988435322174ba4c3833dae45f858ebe46e4d",
+      "size": 7274232
     },
     "aarch64-apple-ios-sim": {
-      "gzip_sha256": "2e3742f46ae13ac1a4d880d88fb5a196e77de27c13b9d6dbabb801d6b5569c27",
-      "gzip_size": 2877181,
-      "sha256": "7e4cd929198196847b76c0f11a91aef04e71e27c07cb609c7c5df08ce457bc33",
-      "size": 7120848
+      "gzip_sha256": "7f88549e717dae885e862559d307b1cc87db3d95cc65bf389755c354bd1b8a34",
+      "gzip_size": 2944913,
+      "sha256": "d83e3f6278c640ec2c94308de705aee00c47176d0927d939692d2e9dbcee1de8",
+      "size": 7290160
     },
     "aarch64-linux-android": {
-      "gzip_sha256": "99cf0f1b933b8dc95d66be96bb8b3fa98d434e3c1e39c2ff527e499dd5cad6e8",
-      "gzip_size": 3280905,
-      "sha256": "cf0d1aeb21668090de80b5a759aa4c344f46574b6e1e00b4238c5cfe21a48a6f",
-      "size": 11672824
+      "gzip_sha256": "197cf6432c77a7d6485b755b776352de72fb7f2ece04d818326d16873837bd88",
+      "gzip_size": 3360556,
+      "sha256": "e9005129cb14b16885187674c5727429b1004411b0e35ed63214cf4d9d867da8",
+      "size": 11967968
     },
     "aarch64-unknown-linux-gnu": {
-      "gzip_sha256": "c155d02be1c5398de0843d71b777e9e89627f09c323c7357c762dd9f8566c45d",
-      "gzip_size": 3219102,
-      "sha256": "24d02573f08f07e77359063282689690114c161f04c79b9fd2f479ae4ea18cc9",
-      "size": 11477856
+      "gzip_sha256": "8a5b3b11f9828fd32ea18d25e742d925361396b87d43ecfca66d9e93a0d25920",
+      "gzip_size": 3288670,
+      "sha256": "0cbcef46e904fa9d41d1e704595d471d334cf96783c50ed722e8718f48da0bfb",
+      "size": 11734296
     },
     "aarch64-unknown-linux-musl": {
-      "gzip_sha256": "1630409436112918893c0ed2f564cba008a4446ac5df7f9b39a0c1b33fe5b15a",
-      "gzip_size": 3220272,
-      "sha256": "540d99a501eb9e12d2470e038c97fbaaef8d399f3526f928b177cc18723c4d5d",
-      "size": 11481920
+      "gzip_sha256": "3cc1b2eeec38db2824f591de776e582a3b24a1413ede2972cd6bd49959acc49b",
+      "gzip_size": 3287520,
+      "sha256": "7db0f74bd8719c21e4ec78478e2fab8128afa440819f1950d08d46c83b3c6eef",
+      "size": 11737264
     },
     "x86_64-apple-darwin": {
-      "gzip_sha256": "9be3bf04904fb9e6c7ce440be994f089225c72855f62e64d1d9dd5a7921fced4",
-      "gzip_size": 2982869,
-      "sha256": "21cfa96a899111d932bea7d0ecc8aa034b291eeb91913e1f8c1565da0931046a",
-      "size": 8159896
+      "gzip_sha256": "370fe7383c08f83fc3dcac8802d773f0de3dfb168315dde232b7e4f232a2bf8f",
+      "gzip_size": 3046032,
+      "sha256": "b39e3d2c4c98b2dbf093eeba15fed9cb9737e096bf63231e7bbffac3fee4f4a1",
+      "size": 8325832
     },
     "x86_64-apple-ios": {
-      "gzip_sha256": "33c5e8d7b20de96f8534e72245a59676a83d46945682cc55936b32d67d97bac6",
-      "gzip_size": 2925991,
-      "sha256": "4b63a27ce98afb9e4b6e7e27b7b3a5f3edf30f063f274668c8da572656deaac1",
-      "size": 7914752
+      "gzip_sha256": "2687b5ebdd6c23a5b1e867d57c048caf59846e288f059f1fdcd4a95f68afaa3c",
+      "gzip_size": 2992178,
+      "sha256": "3ee704956350f7053ca87f1c8f439b576a0697a5270fd9c9871638edbd3154e1",
+      "size": 8082616
     },
     "x86_64-linux-android": {
-      "gzip_sha256": "6b4f9f6be1ef9228bec8ee981f965d6b78f33bb24fbfdf4feccb56e4250a21ad",
-      "gzip_size": 3439963,
-      "sha256": "42f4cc6198cd16d1ce2aae43437ceda2fdad1b45f9af5de19b61f4da6253a23d",
-      "size": 12770064
+      "gzip_sha256": "807e9e99c479b0e38a940281832f31b5046db578b6a379189bae3a24b30e0adf",
+      "gzip_size": 3517653,
+      "sha256": "07291328db9f51fff6446327db551ceb7107f4aff60d3ff1ccc98b3ce72f4c59",
+      "size": 13067944
     },
     "x86_64-pc-windows-msvc": {
-      "gzip_sha256": "bcab6d9e16726039bb770f0d5b01f5e8a2bc11cea38ed3cecce7e7ad2560baa5",
-      "gzip_size": 4612220,
-      "sha256": "18a0173f79db647dce6654725d1206b4e1d97010918c97b8352cc30e15b3fea6",
-      "size": 19578824
+      "gzip_sha256": "363219d7b9655284819fd18b5f08d89ca195fc36b3fff76b93a63dd4a00161a3",
+      "gzip_size": 4715039,
+      "sha256": "1d605798706dfbb2fc9971d3d0610bfc8b7dccf574716ce0636a0bc63524d52a",
+      "size": 19983472
     },
     "x86_64-unknown-linux-gnu": {
-      "gzip_sha256": "1338a88e27f5766d79d872b1cbd0adb2edc4c0df6f7dc639590770eb8a1af44d",
-      "gzip_size": 3372452,
-      "sha256": "e387b972c48eee8b6eb8713c2cb3a509d4277ae4bd784171c48a83281bc87b02",
-      "size": 12524384
+      "gzip_sha256": "8f4250bb4a31b05e01aaffc46cfaf993faee9860407b86865082d1f183fb372a",
+      "gzip_size": 3440955,
+      "sha256": "dadc88d48695f38106858f57f3ef5f7424667478e363be4e5db077b7e3b1579b",
+      "size": 12778072
     },
     "x86_64-unknown-linux-musl": {
-      "gzip_sha256": "5b13b191efadc585ad8dc3068a418889a6deb67705a9dcfe66027ef07b8d55dd",
-      "gzip_size": 3372162,
-      "sha256": "118245f84255c4ced23f1585beb07400d9e4f89927fff765a1141b229547d4c1",
-      "size": 12526280
+      "gzip_sha256": "ad419e6bc8b0cd48ce915b1fb2070c1f4e81434df6489412b9b20defe343d5d7",
+      "gzip_size": 3440594,
+      "sha256": "71db59f5340cb5ec82085b66e8c431ba807bdd8411801c2d502d1f455e3420b9",
+      "size": 12780128
     }
   },
-  "version": "1.0.0-pre.2"
+  "version": "1.0.0-pre.3"
 }

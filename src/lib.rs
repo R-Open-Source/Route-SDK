@@ -5,6 +5,7 @@
 //! The prebuilt runtime owns transport, framing, cryptography and connection state.
 //! No Rust object, trait object, allocator or future crosses the ABI.
 mod abi;
+pub mod address;
 mod callbacks;
 mod config;
 mod model;

@@ -18,7 +18,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.0.0-pre.2"
+VERSION = "1.0.0-pre.3"
 BASE = "https://github.com/R-Open-Source/Route-SDK/releases/download"
 
 

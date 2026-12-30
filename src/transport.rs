@@ -31,6 +31,10 @@ struct Inner {
 }
 
 impl Server {
+    /// Bind the project's default UDP/TCP port using the selected paths.
+    pub async fn bind_default(ip: std::net::IpAddr, cfg: ServerConfig) -> ConnectResult<Self> {
+        Self::bind(SocketAddr::new(ip, address::DEFAULT_PORT), cfg).await
+    }
     pub async fn bind(addr: SocketAddr, cfg: ServerConfig) -> ConnectResult<Self> {
         let opts = json!({"address":addr,"role":cfg.role,"settings":cfg.settings.json()?,
             "client_trust":cfg.client_trust.map(|x|x.json()),"identity":cfg.identity.json()});
@@ -115,7 +119,7 @@ pub struct Stats {
 }
 
 impl Connection {
-    fn from_message(mut m: Message, binding: Option<Binding>) -> ConnectResult<Self> {
+    pub(crate) fn from_message(mut m: Message, binding: Option<Binding>) -> ConnectResult<Self> {
         let peer = Peer::decode(&m.meta["peer"])?;
         let limits = abi::decode(&m.meta)?;
         let session = abi::decode(&m.meta["session_id"])?;

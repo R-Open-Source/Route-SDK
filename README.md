@@ -1,6 +1,6 @@
 # Route SDK
 
-**v1.0.0-pre.2 · 预发布**　[下载静态库](https://github.com/R-Open-Source/Route-SDK/releases/tag/v1.0.0-pre.2) · [C 头文件](include/route.h) · [ABI 说明](docs/abi.md) · [接入 Reign](https://github.com/R-Open-Source/Reign)
+**v1.0.0-pre.3 · 预发布**　[下载静态库](https://github.com/R-Open-Source/Route-SDK/releases/tag/v1.0.0-pre.3) · [C 头文件](include/route.h) · [ABI 说明](docs/abi.md) · [接入 Reign](https://github.com/R-Open-Source/Reign)
 
 Route 为客户端与自托管服务提供加密连接，支持单次调用、流式传输、双向通信和身份续期。本仓库提供 C 接口、异步 Rust 绑定、测试、示例和已签名的运行库清单。协议实现保留在私有仓库，使用 SDK 无需该仓库的访问权限。
 
@@ -10,12 +10,44 @@ Route SDK exposes a versioned C ABI and asynchronous Rust bindings for a prebuil
 
 ```toml
 [dependencies]
-route = { package = "route-sdk", git = "https://github.com/R-Open-Source/Route-SDK.git", tag = "v1.0.0-pre.2" }
+route = { package = "route-sdk", git = "https://github.com/R-Open-Source/Route-SDK.git", tag = "v1.0.0-pre.3" }
 ```
 
 在应用中提交 `Cargo.lock`，随后运行 `cargo build --locked`。首次构建会按 Cargo 的 `TARGET` 自动取得一个静态库。无需安装独立运行服务，也不要求应用使用与静态库相同的 Rust 编译器。Rust 绑定使用 2024 edition，构建机需要 C 工具链。
 
 使用 [Reign 的客户端或服务端 SDK](https://github.com/R-Open-Source/Reign/blob/main/docs/services.md) 时，直接引用 `reign_client::route` 或 `reign_service::route`。它们已固定配套版本。同一应用只链接一份运行库。
+
+## 三种连接地址
+
+| 形式 | 示例 | 用法 |
+| --- | --- | --- |
+| 直连 | `route://route.example.com`、`route://[::1]:16888` | 省略端口时使用 8788，允许显式指定其他端口 |
+| 加密 | `route://enc/v1/<密文>` | 由签发端为一台设备生成，包含实际主机、端口及服务端证书约束 |
+| 永久 ID | `route://id/7KMP4WQ8NX2B9RDF` | 从本地已导入的密文或宿主配置的可信目录解析，更新入口不需要改 ID |
+
+三种地址共享原有的短调用、双向流、连接复用和认证接口。保留 `ClientConfig::new(SocketAddr, server_name, roots)`。新版另提供 `route::address::AddressClient` 和 `Server::bind_default`。不自动信任邀请中的公钥、证书或网络地址。先独立核实签发方、入口 ID 和 TLS 根，再提供该服务的凭据。
+
+```rust
+use route::{address::*, ConnectResult, Connection, Credentials, RootCertStore};
+
+async fn connect_by_id(
+    trust: RootCertStore, id: &str, device_secret: &[u8],
+    issuer_public: &[u8; 32], encrypted: &str, creds: Credentials,
+) -> ConnectResult<Connection> {
+    let book = AddressBook::new().await?;
+    book.add_device(device_secret).await?;
+    book.trust_issuer(issuer_public).await?;
+    book.install(id, encrypted).await?;
+    let mut client = AddressClient::new(trust);
+    client.book = Some(book);
+    client.expected_id = Some(id.to_owned());
+    client.connect(&format!("route://id/{id}"), creds).await
+}
+```
+
+示例演示首次导入。实际应用应长期复用地址簿，并在重启后先恢复最高版本。设备使用 `generate_device_key()`，签发方使用独立的 `generate_issuer_key()`，只交换经过核验的公钥。使用 `new_endpoint_id()` 生成 ID，调用 `EndpointConfig::issue` 签发。私钥存入受保护的密钥库。新地址版本需在使用前保存 `install` 返回的 `VersionMark`，下次启动时用 `restore` 恢复。离线密文也要由宿主保存。在线查询实现 `EndpointDirectory`，查询失败不会退回旧缓存。
+
+加密地址保护分发和存储的连接串。目的 IP、端口和部分域名信息仍可能在网络上可见。不要记录私钥、凭据和完整连接串。参阅 [C 接口及轮换流程](docs/abi.md#route-addresses) 和[公开绑定测试](tests/interop.rs)。
 
 ## 在 C 或 C++ 应用中使用
 

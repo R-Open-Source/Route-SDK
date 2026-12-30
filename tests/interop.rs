@@ -172,3 +172,138 @@ async fn reject_wrong_name_and_malformed_trust() {
     assert!(matches!(client, Err(ConnectError::Security)));
     accept.abort();
 }
+
+struct Directory(String);
+#[async_trait]
+impl address::EndpointDirectory for Directory {
+    async fn lookup(&self, _id: &str) -> ConnectResult<String> {
+        Ok(self.0.clone())
+    }
+}
+
+#[tokio::test]
+async fn direct_encrypted_and_permanent_addresses() {
+    use address::*;
+    assert!(matches!(
+        parse_address("route://example.org"),
+        Ok(AddressKind::Direct { port: 8788, .. })
+    ));
+    assert!(matches!(
+        parse_address("route://[::1]:16888"),
+        Ok(AddressKind::Direct { port: 16888, .. })
+    ));
+    assert!(parse_address("route://user@host:8788").is_err());
+    assert!(parse_address("route://enc/v2/abc").is_err());
+    let device = generate_device_key().await.unwrap();
+    let signer = generate_issuer_key().await.unwrap();
+    let id = new_endpoint_id().await.unwrap();
+    let keys = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    let leaf = keys.cert.der().clone();
+    let mut roots = RootCertStore::empty();
+    roots.add(leaf.clone()).unwrap();
+    let server = Server::bind(
+        "127.0.0.1:0".parse().unwrap(),
+        ServerConfig::new(Identity {
+            chain: vec![leaf.clone()],
+            key: PrivateKeyDer::Pkcs8(keys.signing_key.serialize_der().into()),
+        }),
+    )
+    .await
+    .unwrap();
+    let direct = format!("route://{}", server.local_addr());
+    let permanent = format!("route://id/{id}");
+    let cfg = EndpointConfig {
+        id: &id,
+        target: &direct,
+        version: 1,
+        expires_at: 4_102_444_800,
+        server_name: Some("localhost"),
+        paths: Paths::PreferQuic,
+        leaf: leaf.as_ref(),
+    };
+    let issued = cfg.issue(&signer.secret, &device.public).await.unwrap();
+    assert_eq!(issued.issuer_public, signer.public);
+    assert!(!issued.address.contains("localhost"));
+    let book = AddressBook::new().await.unwrap();
+    let device_id = book.add_device(&device.secret).await.unwrap();
+    assert!(book.install(&id, &issued.address).await.is_err());
+    book.trust_issuer(&signer.public).await.unwrap();
+    assert!(
+        book.install(&new_endpoint_id().await.unwrap(), &issued.address)
+            .await
+            .is_err()
+    );
+    let mark = book.install(&id, &issued.address).await.unwrap();
+    assert!(mark == book.mark(&id).await.unwrap());
+    let mut client = AddressClient::new(roots);
+    for path in [Paths::Quic, Paths::TcpTls] {
+        client.settings.paths = path;
+        for addr in [&direct, &issued.address, &permanent] {
+            if addr == &direct {
+                client.book = None;
+                client.expected_id = None;
+                client.direct_server_name = Some("localhost".into());
+            } else {
+                client.direct_server_name = None;
+                client.book = Some(book.clone());
+                client.expected_id = Some(id.clone());
+            }
+            let (incoming, connected) = timeout(Duration::from_secs(8), async {
+                tokio::join!(
+                    async {
+                        server
+                            .accept()
+                            .await?
+                            .authenticate(Arc::new(Echo(CancellationToken::new())))
+                            .await
+                    },
+                    client.connect(addr, credentials())
+                )
+            })
+            .await
+            .unwrap();
+            let srv = incoming.unwrap();
+            let c = connected.unwrap();
+            assert_eq!(
+                c.unary(operation(Mode::Unary), "address").await.unwrap(),
+                "address"
+            );
+            assert_eq!(
+                c.peer().transport,
+                if path == Paths::Quic {
+                    Transport::Quic
+                } else {
+                    Transport::TcpTls
+                }
+            );
+            c.close();
+            srv.close();
+        }
+    }
+    client.directory = Some(Arc::new(Directory(direct.clone())));
+    assert!(matches!(
+        client.connect(&permanent, credentials()).await,
+        Err(ConnectError::Security)
+    ));
+    client.directory = None;
+    let next = EndpointConfig { version: 2, ..cfg }
+        .issue(&signer.secret, &device.public)
+        .await
+        .unwrap();
+    book.install(&id, &next.address).await.unwrap();
+    assert!(book.install(&id, &issued.address).await.is_err());
+    let saved = book.mark(&id).await.unwrap();
+    let fresh = AddressBook::new().await.unwrap();
+    fresh.trust_issuer(&signer.public).await.unwrap();
+    fresh.add_device(&device.secret).await.unwrap();
+    fresh.restore(&saved).await.unwrap();
+    assert!(fresh.install(&id, &issued.address).await.is_err());
+    fresh.install(&id, &next.address).await.unwrap();
+    book.revoke_through(&id, 2).await.unwrap();
+    assert!(matches!(
+        client.connect(&permanent, credentials()).await,
+        Err(ConnectError::Security)
+    ));
+    fresh.remove_device(device_id).await.unwrap();
+    assert!(fresh.install(&id, &next.address).await.is_err());
+}
