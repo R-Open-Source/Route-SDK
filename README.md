@@ -47,6 +47,8 @@ async fn connect_by_id(
 
 示例演示首次导入。实际应用应长期复用地址簿，并在重启后先恢复最高版本。设备使用 `generate_device_key()`，签发方使用独立的 `generate_issuer_key()`，只交换经过核验的公钥。使用 `new_endpoint_id()` 生成 ID，调用 `EndpointConfig::issue` 签发。私钥存入受保护的密钥库。新地址版本需在使用前保存 `install` 返回的 `VersionMark`，下次启动时用 `restore` 恢复。离线密文也要由宿主保存。在线查询实现 `EndpointDirectory`，查询失败不会退回旧缓存。
 
+需要自动跟随业务域名、端口和叶证书变化时，参阅[在线可信目录接入约定](docs/directory.md)。客户端首次配对后保留同一永久 ID，后续新连接只需查询一个固定的 Route 入口。[Reign 预览版](https://github.com/R-Open-Source/Reign/blob/v0.5.0-pre.3/docs/native-login.md#加密地址与永久-id)提供可部署的目录和设备管理命令。
+
 加密地址保护分发和存储的连接串。目的 IP、端口和部分域名信息仍可能在网络上可见。不要记录私钥、凭据和完整连接串。参阅 [C 接口及轮换流程](docs/abi.md#route-addresses) 和[公开绑定测试](tests/interop.rs)。
 
 ## 在 C 或 C++ 应用中使用
